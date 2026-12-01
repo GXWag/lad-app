@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лад — Cozy Glass</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #2B2440;
+    background:
+      radial-gradient(900px 500px at 12% 4%, rgba(216, 198, 255, .55), transparent 60%),
+      radial-gradient(800px 520px at 90% 30%, rgba(201, 246, 232, .55), transparent 62%),
+      radial-gradient(700px 460px at 55% 100%, rgba(255, 214, 197, .5), transparent 65%),
+      #F7F1E8;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 46px 30px 64px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 36px; margin-bottom: 34px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, .58);
+    border: 1px solid rgba(255, 255, 255, .8);
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    color: #6F6686; text-transform: uppercase;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #2FBF9B; box-shadow: 0 0 10px rgba(47, 191, 155, .7); }
+  h1 { margin: 16px 0 8px; font-size: 48px; line-height: .95; letter-spacing: -2px; }
+  .sub { margin: 0; max-width: 560px; color: #6F6686; font-size: 15px; line-height: 1.55; }
+  .palette { display: flex; gap: 9px; padding-bottom: 8px; }
+  .swatch { width: 40px; height: 40px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.85); box-shadow: 0 8px 20px rgba(74, 50, 120, .12); }
+  .grid { display: flex; gap: 38px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  .shot { width: 332px; margin: 0; }
+  .shot img {
+    width: 100%; display: block; border-radius: 38px;
+    box-shadow:
+      0 34px 80px rgba(74, 50, 120, .22),
+      0 0 0 1px rgba(255, 255, 255, .7);
+  }
+  .caption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 6px 0; }
+  .caption b { font-size: 14px; }
+  .caption span { color: #8C829F; font-size: 12px; }
+  .note {
+    margin: 38px auto 0; max-width: 760px; padding: 18px 22px;
+    border-radius: 22px; background: rgba(255, 255, 255, .42);
+    border: 1px solid rgba(255, 255, 255, .7);
+    color: #6F6686; font-size: 13px; line-height: 1.55; text-align: center;
+  }
+  .note b { color: #2B2440; }
+  @media (max-width: 760px) {
+    .wrap { padding: 28px 16px 40px; }
+    header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    h1 { font-size: 38px; }
+    .shot { width: min(92vw, 360px); }
+    .palette { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="kicker"><span class="dot"></span> Cozy Glass · первый экран</div>
+        <h1>Лад</h1>
+        <p class="sub">Тёплый clay-интерфейс, стеклянный баланс и мягкие 3D-акценты. Данные пока моковые — это проверка визуального направления, а не финальный UI.</p>
+      </div>
+      <div class="palette" aria-label="Палитра">
+        <div class="swatch" style="background:#F7F1E8" title="Фон"></div>
+        <div class="swatch" style="background:#7C5CFC" title="Violet"></div>
+        <div class="swatch" style="background:#66E0C8" title="Mint"></div>
+        <div class="swatch" style="background:#FF8E7A" title="Coral"></div>
+        <div class="swatch" style="background:#FFD98E" title="Butter"></div>
+        <div class="swatch" style="background:#2B2440" title="Ink"></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <figure class="shot">
+        <img src="test/goldens/dashboard.png" alt="Главный экран на телефоне">
+        <figcaption class="caption"><b>Телефон</b><span>390 × 844 · первый экран</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="test/goldens/dashboard_full.png" alt="Главный экран целиком">
+        <figcaption class="caption"><b>Весь экран</b><span>390 × 1180 · с прокруткой</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="note">
+      Стекло используется только для <b>баланса</b> и нижнего дока. Остальное — тёплые clay-поверхности, чтобы суммы и задачи оставались читаемыми. 3D-иконки — Fluent Emoji.
+    </div>
+  </div>
+</body>
+</html>
