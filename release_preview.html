@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лад 0.2.0 — экраны</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #2B2440;
+    background:
+      radial-gradient(900px 500px at 10% 0%, rgba(216, 198, 255, .58), transparent 62%),
+      radial-gradient(900px 560px at 100% 25%, rgba(201, 246, 232, .56), transparent 62%),
+      radial-gradient(700px 500px at 55% 100%, rgba(255, 214, 197, .52), transparent 65%),
+      #F7F1E8;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 42px 28px 64px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-bottom: 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.82);
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6F6686;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #2FBF9B; box-shadow: 0 0 10px rgba(47,191,155,.7); }
+  h1 { margin: 13px 0 7px; font-size: 44px; line-height: .95; letter-spacing: -1.8px; }
+  .sub { margin: 0; max-width: 650px; color: #6F6686; font-size: 14px; line-height: 1.55; }
+  .version {
+    padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.75); font-size: 12px; font-weight: 700; color: #6F6686;
+    white-space: nowrap;
+  }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 22px; align-items: start; }
+  figure { margin: 0; }
+  figure img {
+    width: 100%; display: block; border-radius: 30px;
+    box-shadow: 0 26px 60px rgba(74,50,120,.18), 0 0 0 1px rgba(255,255,255,.75);
+  }
+  figcaption { display: flex; justify-content: space-between; gap: 10px; padding: 10px 4px 0; font-size: 11px; color: #8C829F; }
+  figcaption b { font-size: 12px; color: #2B2440; }
+  .note {
+    margin-top: 30px; padding: 16px 20px; border-radius: 22px;
+    background: rgba(255,255,255,.44); border: 1px solid rgba(255,255,255,.72);
+    color: #6F6686; font-size: 12px; line-height: 1.55; text-align: center;
+  }
+  .note b { color: #2B2440; }
+  @media (max-width: 720px) {
+    .wrap { padding: 24px 14px 40px; }
+    header { flex-direction: column; align-items: flex-start; gap: 14px; }
+    h1 { font-size: 36px; }
+    .gallery { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="kicker"><span class="dot"></span> Лад 0.2.0 · Android + Windows</div>
+        <h1>Деньги и задачи.<br>Наконец вместе.</h1>
+        <p class="sub">Локальная SQLite, реальные операции, задачи, аналитика, счета и категории. Плюс синхронизация Mail.ru Cloud с шифрованием на устройстве.</p>
+      </div>
+      <div class="version">нативное приложение · Flutter</div>
+    </header>
+
+    <div class="gallery">
+      <figure>
+        <img src="test/goldens/dashboard_full.png" alt="Главная">
+        <figcaption><b>Главная</b><span>баланс и фокус</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/money.png" alt="Деньги">
+        <figcaption><b>Деньги</b><span>счета и операции</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/tasks.png" alt="Задачи">
+        <figcaption><b>Задачи</b><span>сроки и проекты</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/analytics.png" alt="Аналитика">
+        <figcaption><b>Аналитика</b><span>структура и бюджет</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/sync_setup.png" alt="Синхронизация">
+        <figcaption><b>Синхронизация</b><span>Mail.ru + E2EE</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/transaction_sheet.png" alt="Новый расход">
+        <figcaption><b>Новый расход</b><span>быстрый ввод</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/task_sheet.png" alt="Новая задача">
+        <figcaption><b>Новая задача</b><span>срок и приоритет</span></figcaption>
+      </figure>
+      <figure>
+        <img src="test/goldens/settings.png" alt="Настройки">
+        <figcaption><b>Настройки</b><span>счета и категории</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="note">
+      Скриншоты сняты из golden-тестов приложения. В релизе данные начинаются с чистого листа; в настройках есть <b>«Заполнить примерами»</b>, чтобы посмотреть интерфейс с операциями.
+    </div>
+  </div>
+</body>
+</html>

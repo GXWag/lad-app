@@ -6,7 +6,16 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
 class BottomDock extends StatelessWidget {
-  const BottomDock({super.key});
+  const BottomDock({
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onAdd,
+    super.key,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -32,20 +41,30 @@ class BottomDock extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const _DockItem(
+                _DockItem(
                   icon: Icons.home_rounded,
                   label: 'Главная',
-                  active: true,
+                  active: selectedIndex == 0,
+                  onTap: () => onSelect(0),
                 ),
-                const _DockItem(
+                _DockItem(
                   icon: Icons.account_balance_wallet_rounded,
                   label: 'Деньги',
+                  active: selectedIndex == 1,
+                  onTap: () => onSelect(1),
                 ),
-                const _AddButton(),
-                const _DockItem(icon: Icons.checklist_rounded, label: 'Задачи'),
-                const _DockItem(
+                _AddButton(onTap: onAdd),
+                _DockItem(
+                  icon: Icons.checklist_rounded,
+                  label: 'Задачи',
+                  active: selectedIndex == 2,
+                  onTap: () => onSelect(2),
+                ),
+                _DockItem(
                   icon: Icons.insights_rounded,
                   label: 'Аналитика',
+                  active: selectedIndex == 3,
+                  onTap: () => onSelect(3),
                 ),
               ],
             ),
@@ -60,19 +79,21 @@ class _DockItem extends StatelessWidget {
   const _DockItem({
     required this.icon,
     required this.label,
+    required this.onTap,
     this.active = false,
   });
 
   final IconData icon;
   final String label;
   final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = active ? AppColors.violet : AppColors.inkMuted;
     return Expanded(
       child: InkWell(
-        onTap: () {},
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -106,24 +127,29 @@ class _DockItem extends StatelessWidget {
 }
 
 class _AddButton extends StatelessWidget {
-  const _AddButton();
+  const _AddButton({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 54,
-      height: 54,
-      margin: const EdgeInsets.symmetric(horizontal: 1),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: AppGradients.primary,
-        border: Border.all(
-          color: AppColors.white.withValues(alpha: 0.62),
-          width: 2,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 54,
+        height: 54,
+        margin: const EdgeInsets.symmetric(horizontal: 1),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: AppGradients.primary,
+          border: Border.all(
+            color: AppColors.white.withValues(alpha: 0.62),
+            width: 2,
+          ),
+          boxShadow: AppShadows.fab,
         ),
-        boxShadow: AppShadows.fab,
+        child: const Icon(Icons.add_rounded, color: AppColors.white, size: 28),
       ),
-      child: const Icon(Icons.add_rounded, color: AppColors.white, size: 28),
     );
   }
 }

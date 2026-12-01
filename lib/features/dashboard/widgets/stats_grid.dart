@@ -1,73 +1,103 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/money.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/surfaces.dart';
 
 class StatsGrid extends StatelessWidget {
-  const StatsGrid({super.key});
+  const StatsGrid({
+    required this.spentMinor,
+    required this.incomeMinor,
+    required this.tasksDone,
+    required this.tasksTotal,
+    required this.budgetPercent,
+    required this.budgetRemainingMinor,
+    super.key,
+    this.spentDeltaPercent,
+    this.incomeDeltaPercent,
+    this.columns = 2,
+  });
 
-  static const _items = <_StatData>[
-    _StatData(
-      label: 'Потрачено',
-      value: '32 780 ₽',
-      note: '−8%',
-      color: AppColors.peach,
-      accent: AppColors.coralInk,
-      asset: 'assets/icons/credit_card.png',
-    ),
-    _StatData(
-      label: 'Доход',
-      value: '85 000 ₽',
-      note: '+12%',
-      color: AppColors.mintTile,
-      accent: AppColors.mintInk,
-      asset: 'assets/icons/money_bag.png',
-    ),
-    _StatData(
-      label: 'Задачи',
-      value: '3 из 7',
-      note: 'сегодня',
-      color: AppColors.butterTile,
-      accent: Color(0xFFAE7418),
-      asset: 'assets/icons/check_mark.png',
-    ),
-    _StatData(
-      label: 'Бюджет',
-      value: '68%',
-      note: '24 300 ₽',
-      color: AppColors.lavender,
-      accent: AppColors.violet,
-      asset: 'assets/icons/bar_chart.png',
-    ),
-  ];
+  final int spentMinor;
+  final int incomeMinor;
+  final int tasksDone;
+  final int tasksTotal;
+  final double budgetPercent;
+  final int budgetRemainingMinor;
+  final int? spentDeltaPercent;
+  final int? incomeDeltaPercent;
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
+    final items = <_StatData>[
+      _StatData(
+        label: 'Потрачено',
+        value: formatMoney(spentMinor),
+        note: _deltaLabel(spentDeltaPercent) ?? 'за месяц',
+        color: AppColors.peach,
+        accent: AppColors.coralInk,
+        asset: 'assets/icons/credit_card.png',
+      ),
+      _StatData(
+        label: 'Доход',
+        value: formatMoney(incomeMinor),
+        note: _deltaLabel(incomeDeltaPercent) ?? 'за месяц',
+        color: AppColors.mintTile,
+        accent: AppColors.mintInk,
+        asset: 'assets/icons/money_bag.png',
+      ),
+      _StatData(
+        label: 'Задачи',
+        value: '$tasksDone из $tasksTotal',
+        note: 'сегодня',
+        color: AppColors.butterTile,
+        accent: const Color(0xFFAE7418),
+        asset: 'assets/icons/check_mark.png',
+      ),
+      _StatData(
+        label: 'Бюджет',
+        value: budgetPercent <= 0 ? '—' : '${(budgetPercent * 100).round()}%',
+        note: budgetPercent <= 0 ? 'задать' : formatMoney(budgetRemainingMinor),
+        color: AppColors.lavender,
+        accent: AppColors.violet,
+        asset: 'assets/icons/bar_chart.png',
+      ),
+    ];
+
+    final perRow = columns == 4 ? 4 : 2;
+    final rows = <List<int>>[];
+    for (var i = 0; i < items.length; i += perRow) {
+      rows.add([
+        for (var j = 0; j < perRow && i + j < items.length; j++) i + j,
+      ]);
+    }
+
     return Column(
       children: [
-        SizedBox(
-          height: 112,
-          child: Row(
-            children: [
-              Expanded(child: _StatTile(data: _items[0])),
-              const SizedBox(width: 12),
-              Expanded(child: _StatTile(data: _items[1])),
-            ],
+        for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
+          if (rowIndex > 0) const SizedBox(height: 12),
+          SizedBox(
+            height: 112,
+            child: Row(
+              children: [
+                for (var index = 0; index < rows[rowIndex].length; index++) ...[
+                  if (index > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatTile(data: items[rows[rowIndex][index]]),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 112,
-          child: Row(
-            children: [
-              Expanded(child: _StatTile(data: _items[2])),
-              const SizedBox(width: 12),
-              Expanded(child: _StatTile(data: _items[3])),
-            ],
-          ),
-        ),
+        ],
       ],
     );
+  }
+
+  String? _deltaLabel(int? delta) {
+    if (delta == null || delta == 0) return null;
+    return '${delta > 0 ? '+' : '−'}${delta.abs()}%';
   }
 }
 
@@ -100,6 +130,8 @@ class _StatTile extends StatelessWidget {
                 ),
                 child: Text(
                   data.note,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,

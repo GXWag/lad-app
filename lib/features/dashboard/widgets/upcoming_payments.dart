@@ -1,37 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_scope.dart';
+import '../../../core/models/task_item.dart';
+import '../../../core/utils/dates.dart';
+import '../../../core/utils/money.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/surfaces.dart';
 
 class UpcomingPayments extends StatelessWidget {
-  const UpcomingPayments({super.key});
+  const UpcomingPayments({
+    required this.tasks,
+    required this.onOpen,
+    super.key,
+  });
 
-  static const _items = <_PaymentData>[
-    _PaymentData(
-      title: 'Аренда',
-      amount: '45 000 ₽',
-      date: '5 дек',
-      color: AppColors.peach,
-      asset: 'assets/icons/house.png',
-    ),
-    _PaymentData(
-      title: 'Интернет',
-      amount: '900 ₽',
-      date: '7 дек',
-      color: AppColors.skyTile,
-      asset: 'assets/icons/globe.png',
-    ),
-    _PaymentData(
-      title: 'День рождения',
-      amount: '3 000 ₽',
-      date: '12 дек',
-      color: AppColors.lavender,
-      asset: 'assets/icons/gift.png',
-    ),
+  final List<TaskItem> tasks;
+  final ValueChanged<TaskItem> onOpen;
+
+  static const _fallbackColors = [
+    AppColors.peach,
+    AppColors.skyTile,
+    AppColors.lavender,
   ];
 
   @override
   Widget build(BuildContext context) {
+    if (tasks.isEmpty) return const SizedBox.shrink();
+    final controller = AppScope.of(context);
+
     return SizedBox(
       height: 108,
       child: ListView.separated(
@@ -39,10 +35,17 @@ class UpcomingPayments extends StatelessWidget {
         padding: EdgeInsets.zero,
         clipBehavior: Clip.none,
         physics: const BouncingScrollPhysics(),
-        itemCount: _items.length,
+        itemCount: tasks.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          return _PaymentCard(data: _items[index]);
+          final task = tasks[index];
+          final project = controller.projectById(task.projectId);
+          return _PaymentCard(
+            task: task,
+            color: _fallbackColors[index % _fallbackColors.length],
+            icon: project?.icon ?? 'assets/icons/light_bulb.png',
+            onTap: () => onOpen(task),
+          );
         },
       ),
     );
@@ -50,75 +53,75 @@ class UpcomingPayments extends StatelessWidget {
 }
 
 class _PaymentCard extends StatelessWidget {
-  const _PaymentCard({required this.data});
+  const _PaymentCard({
+    required this.task,
+    required this.color,
+    required this.icon,
+    required this.onTap,
+  });
 
-  final _PaymentData data;
+  final TaskItem task;
+  final Color color;
+  final String icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 168,
-      child: ClayCard(
-        color: data.color,
-        radius: 22,
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ClayIcon(asset: data.asset, size: 34),
-                const Spacer(),
-                Text(
-                  data.date,
-                  style: const TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.inkMuted,
+    final date = task.dueDate;
+    final dateLabel = date == null
+        ? 'без даты'
+        : (date == todayKey() ? 'сегодня' : shortDate(date));
+
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 168,
+        child: ClayCard(
+          color: color,
+          radius: 22,
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClayIcon(asset: icon, size: 34),
+                  const Spacer(),
+                  Text(
+                    dateLabel,
+                    style: const TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
+                ],
+              ),
+              const Spacer(),
+              MoneyText(
+                formatMoney(task.amountMinor ?? 0),
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: AppColors.ink,
                 ),
-              ],
-            ),
-            const Spacer(),
-            MoneyText(
-              data.amount,
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-                color: AppColors.ink,
               ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              data.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.inkSoft,
+              const SizedBox(height: 1),
+              Text(
+                task.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.inkSoft,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-class _PaymentData {
-  const _PaymentData({
-    required this.title,
-    required this.amount,
-    required this.date,
-    required this.color,
-    required this.asset,
-  });
-
-  final String title;
-  final String amount;
-  final String date;
-  final Color color;
-  final String asset;
 }

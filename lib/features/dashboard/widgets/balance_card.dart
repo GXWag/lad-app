@@ -1,15 +1,40 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/money.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/surfaces.dart';
 
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key});
+  const BalanceCard({
+    required this.balanceMinor,
+    required this.incomeMinor,
+    required this.expenseMinor,
+    super.key,
+    this.sparkline = const [],
+    this.syncLabel = 'Локально',
+    this.syncOk = false,
+    this.onTap,
+  });
+
+  final int balanceMinor;
+  final int incomeMinor;
+  final int expenseMinor;
+  final List<double> sparkline;
+  final String syncLabel;
+  final bool syncOk;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    final formatted = formatMoney(balanceMinor);
+    final amountWithoutCurrency = formatted.replaceFirst('\u00A0₽', '');
+    final points = sparkline.isEmpty
+        ? const [0.2, 0.2, 0.2, 0.25, 0.22, 0.3, 0.28, 0.34, 0.3, 0.36]
+        : sparkline;
+
+    final content = GlassCard(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       gradient: AppGradients.heroGlass,
       shadows: AppShadows.glass,
@@ -69,55 +94,61 @@ class BalanceCard extends StatelessWidget {
                         ?.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
-                  const _SyncPill(),
+                  _SyncPill(label: syncLabel, ok: syncOk),
                 ],
               ),
               const SizedBox(height: 5),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  const Text(
-                    '128 450',
-                    style: TextStyle(
-                      fontSize: 38,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.5,
-                      height: 1.08,
-                      color: AppColors.ink,
-                      fontFamily: 'Manrope',
-                      fontFeatures: [FontFeature.tabularFigures()],
+              FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      amountWithoutCurrency,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 38,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.5,
+                        height: 1.08,
+                        color: AppColors.ink,
+                        fontFamily: 'Manrope',
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    '₽',
-                    style: TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.inkSoft,
-                      letterSpacing: -0.5,
+                    const SizedBox(width: 5),
+                    Text(
+                      '₽',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.inkSoft,
+                        letterSpacing: -0.5,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              const Row(
+              Row(
                 children: [
                   Expanded(
                     child: _MoneyPill(
                       label: 'Доход',
-                      amount: '+85 000 ₽',
+                      amount: formatMoney(incomeMinor, signed: true),
                       colors: AppGradients.mintPill,
                       accent: AppColors.mintInk,
                       icon: Icons.add_rounded,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: _MoneyPill(
                       label: 'Расход',
-                      amount: '−32 780 ₽',
+                      amount: formatMoney(-expenseMinor, signed: true),
                       colors: AppGradients.coralPill,
                       accent: AppColors.coralInk,
                       icon: Icons.remove_rounded,
@@ -126,21 +157,27 @@ class BalanceCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              const SizedBox(
+              SizedBox(
                 height: 48,
                 width: double.infinity,
-                child: CustomPaint(painter: _SparklinePainter()),
+                child: CustomPaint(painter: _SparklinePainter(points)),
               ),
             ],
           ),
         ],
       ),
     );
+
+    if (onTap == null) return content;
+    return GestureDetector(onTap: onTap, child: content);
   }
 }
 
 class _SyncPill extends StatelessWidget {
-  const _SyncPill();
+  const _SyncPill({required this.label, required this.ok});
+
+  final String label;
+  final bool ok;
 
   @override
   Widget build(BuildContext context) {
@@ -157,24 +194,31 @@ class _SyncPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.mintDeep,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.mintDeep.withValues(alpha: 0.45),
-                  blurRadius: 6,
-                ),
-              ],
+          if (ok)
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.mintDeep,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.mintDeep.withValues(alpha: 0.45),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+            )
+          else
+            const Icon(
+              Icons.lock_outline_rounded,
+              size: 10,
+              color: AppColors.inkMuted,
             ),
-          ),
           const SizedBox(width: 5),
-          const Text(
-            'Синхронизировано',
-            style: TextStyle(
+          Text(
+            label,
+            style: const TextStyle(
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               color: AppColors.inkSoft,
@@ -255,28 +299,13 @@ class _MoneyPill extends StatelessWidget {
 }
 
 class _SparklinePainter extends CustomPainter {
-  const _SparklinePainter();
+  const _SparklinePainter(this.points);
 
-  static const _points = <double>[
-    0.18,
-    0.34,
-    0.27,
-    0.46,
-    0.39,
-    0.58,
-    0.51,
-    0.68,
-    0.61,
-    0.79,
-    0.72,
-    0.9,
-  ];
+  final List<double> points;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) {
-      return;
-    }
+    if (size.width <= 0 || size.height <= 0 || points.isEmpty) return;
 
     const horizontalPadding = 2.0;
     const verticalPadding = 5.0;
@@ -284,10 +313,11 @@ class _SparklinePainter extends CustomPainter {
     final height = size.height - verticalPadding * 2;
 
     final offsets = <Offset>[
-      for (var i = 0; i < _points.length; i++)
+      for (var i = 0; i < points.length; i++)
         Offset(
-          horizontalPadding + width * (i / (_points.length - 1)),
-          verticalPadding + height * (1 - _points[i]),
+          horizontalPadding +
+              width * (points.length == 1 ? 0.5 : i / (points.length - 1)),
+          verticalPadding + height * (1 - points[i].clamp(0.0, 1.0)),
         ),
     ];
 
@@ -339,5 +369,7 @@ class _SparklinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SparklinePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _SparklinePainter oldDelegate) {
+    return !listEquals(oldDelegate.points, points);
+  }
 }
