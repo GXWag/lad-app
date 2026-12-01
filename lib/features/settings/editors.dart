@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/app_scope.dart';
 import '../../core/models/account.dart';
 import '../../core/models/category.dart';
+import '../../core/models/project.dart';
 import '../../core/utils/money.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
@@ -60,6 +61,17 @@ Future<void> openCategoryEditor(BuildContext context, {Category? category}) {
     backgroundColor: Colors.transparent,
     barrierColor: AppColors.ink.withValues(alpha: 0.28),
     builder: (_) => _CategoryEditor(category: category),
+  );
+}
+
+Future<void> openProjectEditor(BuildContext context, {Project? project}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: AppColors.ink.withValues(alpha: 0.28),
+    builder: (_) => _ProjectEditor(project: project),
   );
 }
 
@@ -150,6 +162,52 @@ class _AccountEditorState extends State<_AccountEditor> {
     }
   }
 
+  Future<void> _delete() async {
+    final controller = AppScope.of(context);
+    if (controller.activeAccounts.length <= 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Нельзя удалить единственный счёт. Сначала добавь другой.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Удалить счёт?'),
+        content: const Text(
+          'Счёт скроется из списка. Старые операции сохранятся, но остаток этого счёта перестанет учитываться в общем балансе.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await controller.archiveAccount(widget.account!.id);
+    if (!mounted) return;
+    navigator.pop();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Счёт удалён'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = math.min(MediaQuery.sizeOf(context).height * 0.9, 680.0);
@@ -225,6 +283,8 @@ class _AccountEditorState extends State<_AccountEditor> {
                     ),
                   ),
                 ),
+                if (_editing)
+                  _DeleteTextButton(label: 'Удалить счёт', onTap: _delete),
                 _SaveButton(
                   label: 'Сохранить счёт',
                   busy: _saving,
@@ -316,6 +376,41 @@ class _CategoryEditorState extends State<_CategoryEditor> {
     }
   }
 
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Удалить категорию?'),
+        content: const Text(
+          'Категория скроется из выбора. Старые операции сохранят её название.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final controller = AppScope.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await controller.archiveCategory(widget.category!.id);
+    if (!mounted) return;
+    navigator.pop();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Категория удалена'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = math.min(MediaQuery.sizeOf(context).height * 0.9, 680.0);
@@ -376,6 +471,8 @@ class _CategoryEditorState extends State<_CategoryEditor> {
                     ),
                   ),
                 ),
+                if (_editing)
+                  _DeleteTextButton(label: 'Удалить категорию', onTap: _delete),
                 _SaveButton(
                   label: 'Сохранить категорию',
                   busy: _saving,
@@ -384,6 +481,200 @@ class _CategoryEditorState extends State<_CategoryEditor> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProjectEditor extends StatefulWidget {
+  const _ProjectEditor({this.project});
+
+  final Project? project;
+
+  @override
+  State<_ProjectEditor> createState() => _ProjectEditorState();
+}
+
+class _ProjectEditorState extends State<_ProjectEditor> {
+  late final TextEditingController _nameController;
+  late String _icon;
+  late int _color;
+  bool _saving = false;
+
+  bool get _editing => widget.project != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final project = widget.project;
+    _nameController = TextEditingController(text: project?.name ?? '');
+    _icon = project?.icon ?? 'assets/icons/heart.png';
+    _color = project?.color ?? 0xFFFF8E7A;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty || _saving) return;
+    setState(() => _saving = true);
+    final controller = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final now = DateTime.now();
+    try {
+      final project = _editing
+          ? widget.project!.copyWith(
+              name: name,
+              icon: _icon,
+              color: _color,
+              updatedAt: now,
+            )
+          : Project(
+              id: const Uuid().v4(),
+              name: name,
+              color: _color,
+              icon: _icon,
+              createdAt: now,
+              updatedAt: now,
+            );
+      await controller.saveProject(project);
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      navigator.pop();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(_editing ? 'Проект обновлён' : 'Проект добавлен'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Удалить проект?'),
+        content: const Text(
+          'Проект скроется из выбора. Задачи сохранят его название.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final controller = AppScope.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await controller.archiveProject(widget.project!.id);
+    if (!mounted) return;
+    navigator.pop();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Проект удалён'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = math.min(MediaQuery.sizeOf(context).height * 0.85, 620.0);
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: Container(
+          height: height,
+          decoration: _sheetDecoration,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                const _DragHandle(),
+                _EditorHeader(
+                  title: _editing ? 'Проект' : 'Новый проект',
+                  onClose: () => Navigator.of(context).pop(),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _Label('Название'),
+                        const SizedBox(height: 6),
+                        _TextField(
+                          controller: _nameController,
+                          hint: 'Например, Работа',
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                        const SizedBox(height: 16),
+                        _Label('Иконка'),
+                        const SizedBox(height: 8),
+                        _IconPicker(
+                          selected: _icon,
+                          onSelected: (icon) => setState(() => _icon = icon),
+                        ),
+                        const SizedBox(height: 16),
+                        _Label('Цвет'),
+                        const SizedBox(height: 8),
+                        _ColorPicker(
+                          selected: _color,
+                          onSelected: (color) => setState(() => _color = color),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_editing)
+                  _DeleteTextButton(label: 'Удалить проект', onTap: _delete),
+                _SaveButton(
+                  label: 'Сохранить проект',
+                  busy: _saving,
+                  onTap: _save,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeleteTextButton extends StatelessWidget {
+  const _DeleteTextButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: AppColors.coralInk,
         ),
       ),
     );

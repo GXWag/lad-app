@@ -116,6 +116,26 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             _CategoriesPreview(),
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                const _SectionTitle('Проекты'),
+                                const Spacer(),
+                                TextButton(
+                                  onPressed: () => openProjectEditor(context),
+                                  child: const Text(
+                                    '+ Проект',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.violet,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            _ProjectsPreview(),
                             const SizedBox(height: 24),
                             const _SectionTitle('Данные'),
                             const SizedBox(height: 10),
@@ -501,7 +521,9 @@ class _CategoriesPreview extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final category in controller.categories)
+          for (final category in controller.categories.where(
+            (item) => !item.archived,
+          ))
             GestureDetector(
               onTap: () => openCategoryEditor(context, category: category),
               child: Container(
@@ -536,6 +558,84 @@ class _CategoriesPreview extends StatelessWidget {
             ),
           GestureDetector(
             onTap: () => openCategoryEditor(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.white.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: AppColors.violet.withValues(alpha: 0.3),
+                ),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_rounded, size: 14, color: AppColors.violet),
+                  SizedBox(width: 2),
+                  Text(
+                    'Добавить',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.violet,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProjectsPreview extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final controller = AppScope.of(context);
+    return ClayCard(
+      color: const Color(0xFFFFFBF5),
+      padding: const EdgeInsets.all(12),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final project in controller.activeProjects)
+            GestureDetector(
+              onTap: () => openProjectEditor(context, project: project),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Color(project.color).withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Color(project.color).withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: Image.asset(project.icon, fit: BoxFit.contain),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      project.name,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.inkSoft,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          GestureDetector(
+            onTap: () => openProjectEditor(context),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
@@ -655,7 +755,7 @@ class _AboutCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Лад · 0.2.0',
+            'Лад · 0.2.1',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w800,

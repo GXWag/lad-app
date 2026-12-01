@@ -167,7 +167,7 @@ class AppController extends ChangeNotifier {
   }
 
   int get totalBalanceMinor {
-    return accounts.fold<int>(
+    return activeAccounts.fold<int>(
       0,
       (sum, account) => sum + accountBalanceMinor(account.id),
     );
