@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "ru.lad" "\0"
-            VALUE "FileDescription", "cozy_glass" "\0"
+            VALUE "FileDescription", "Lad - money and tasks" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "cozy_glass" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 ru.lad. All rights reserved." "\0"
             VALUE "OriginalFilename", "cozy_glass.exe" "\0"
-            VALUE "ProductName", "cozy_glass" "\0"
+            VALUE "ProductName", "Lad" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
